@@ -1,39 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { ApiError } from '../services/apiClient'
 import { fetchRecentTickets } from '../services/ticketService'
 import { formatReadableDate } from '../utils/dateUtils'
+import {
+  getPriorityBadgeClass,
+  getStatusBadgeClass,
+} from '../utils/ticketConstants'
 
 const DEVELOPER_TABS = [
   { id: 'reported', label: 'Reported by me', param: 'reportedByMe' },
   { id: 'assigned', label: 'Assigned to me', param: 'assignedToMe' },
 ]
-
-function getPriorityBadgeClass(priority) {
-  if (priority === 'Critical') {
-    return 'bg-[#F6D5D9] text-[#7D1429]'
-  }
-  if (priority === 'High') {
-    return 'bg-[var(--color-peach)] text-[var(--color-plum)]'
-  }
-  if (priority === 'Medium') {
-    return 'bg-[var(--color-butter)] text-[var(--color-plum)]'
-  }
-  return 'bg-[var(--color-cream)] text-[var(--color-plum-soft)] border border-[var(--color-border)]'
-}
-
-function getStatusBadgeClass(status) {
-  if (status === 'Resolved' || status === 'Closed') {
-    return 'bg-[var(--color-emerald)]/12 text-[var(--color-emerald)]'
-  }
-  if (status === 'In Progress') {
-    return 'bg-[var(--color-butter)] text-[var(--color-plum)]'
-  }
-  if (status === 'Reopened') {
-    return 'bg-[#F6D5D9] text-[#7D1429]'
-  }
-  return 'bg-[var(--color-cream)] text-[var(--color-plum)] border border-[var(--color-border)]'
-}
 
 function getSectionHeading(role) {
   if (role === 'admin') return 'Recent incidents'
@@ -65,6 +44,7 @@ export default function RecentTicketsPanel() {
 
   const requestIdRef = useRef(0)
   const abortControllerRef = useRef(null)
+  const tabRefs = useRef({})
 
   const runFetch = useCallback(
     async (tab) => {
@@ -162,11 +142,17 @@ export default function RecentTicketsPanel() {
       event.key === 'ArrowRight'
         ? (index + 1) % DEVELOPER_TABS.length
         : (index - 1 + DEVELOPER_TABS.length) % DEVELOPER_TABS.length
-    handleTabChange(DEVELOPER_TABS[nextIndex].id)
+    const nextTabId = DEVELOPER_TABS[nextIndex].id
+    handleTabChange(nextTabId)
+    tabRefs.current[nextTabId]?.focus()
   }
 
   const heading = getSectionHeading(role)
   const isDeveloper = role === 'developer'
+  const ticketsListLink =
+    isDeveloper && activeTab === 'assigned'
+      ? '/app/tickets?view=assigned'
+      : '/app/tickets'
 
   return (
     <section
@@ -186,14 +172,29 @@ export default function RecentTicketsPanel() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => triggerManualRefresh(activeTab)}
-          disabled={loading}
-          className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-plum)] transition-colors hover:bg-[var(--color-peach)]/40 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {loading ? 'Refreshing...' : 'Refresh'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/app/tickets/new"
+            state={{ backTo: '/app' }}
+            className="inline-flex h-9 items-center justify-center rounded-md bg-[var(--color-emerald)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-emerald-hover)]"
+          >
+            Report incident
+          </Link>
+          <Link
+            to={ticketsListLink}
+            className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-plum)] transition-colors hover:bg-[var(--color-peach)]/40"
+          >
+            View all tickets
+          </Link>
+          <button
+            type="button"
+            onClick={() => triggerManualRefresh(activeTab)}
+            disabled={loading}
+            className="inline-flex h-9 items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-plum)] transition-colors hover:bg-[var(--color-peach)]/40 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
+        </div>
       </div>
 
       {isDeveloper && (
@@ -207,6 +208,9 @@ export default function RecentTicketsPanel() {
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[tab.id] = el
+                }}
                 id={`dev-tab-${tab.id}`}
                 type="button"
                 role="tab"
@@ -301,81 +305,112 @@ export default function RecentTicketsPanel() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border)]">
-                  {tickets.map((ticket) => (
-                    <tr key={ticket.id} className="hover:bg-[var(--color-cream)]/60">
-                      <td className="whitespace-nowrap py-3 pr-4 font-[family-name:var(--font-mono)] text-[12px] font-bold text-[var(--color-plum)]">
-                        {ticket.reference}
-                      </td>
-                      <td className="max-w-md py-3 pr-4 font-medium text-[var(--color-plum)]">
-                        <span className="line-clamp-1">{ticket.title}</span>
-                      </td>
-                      <td className="whitespace-nowrap py-3 pr-4">
-                        <span
-                          className={`inline-flex rounded px-2 py-0.5 text-[12px] font-semibold ${getPriorityBadgeClass(
-                            ticket.priority,
-                          )}`}
-                        >
-                          {ticket.priority}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap py-3 pr-4">
-                        <span
-                          className={`inline-flex rounded px-2 py-0.5 text-[12px] font-semibold ${getStatusBadgeClass(
-                            ticket.status,
-                          )}`}
-                        >
-                          {ticket.status}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap py-3 text-right text-[13px] text-[var(--color-plum-muted)]">
-                        <time dateTime={ticket.createdAt}>
-                          {formatReadableDate(ticket.createdAt)}
-                        </time>
-                      </td>
-                    </tr>
-                  ))}
+                  {tickets.map((ticket) => {
+                    const detailPath = `/app/tickets/${ticket.id}`
+                    return (
+                      <tr
+                        key={ticket.id}
+                        className="hover:bg-[var(--color-cream)]/60"
+                      >
+                        <td className="whitespace-nowrap py-3 pr-4 font-[family-name:var(--font-mono)] text-[12px] font-bold">
+                          <Link
+                            to={detailPath}
+                            state={{ backTo: ticketsListLink }}
+                            className="text-[var(--color-plum)] underline-offset-4 hover:text-[var(--color-emerald)] hover:underline"
+                          >
+                            {ticket.reference}
+                          </Link>
+                        </td>
+                        <td className="max-w-md py-3 pr-4 font-medium text-[var(--color-plum)]">
+                          <Link
+                            to={detailPath}
+                            state={{ backTo: ticketsListLink }}
+                            className="line-clamp-1 text-[var(--color-plum)] underline-offset-4 hover:text-[var(--color-emerald)] hover:underline"
+                          >
+                            {ticket.title}
+                          </Link>
+                        </td>
+                        <td className="whitespace-nowrap py-3 pr-4">
+                          <span
+                            className={`inline-flex rounded px-2 py-0.5 text-[12px] font-semibold ${getPriorityBadgeClass(
+                              ticket.priority,
+                            )}`}
+                          >
+                            {ticket.priority}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap py-3 pr-4">
+                          <span
+                            className={`inline-flex rounded px-2 py-0.5 text-[12px] font-semibold ${getStatusBadgeClass(
+                              ticket.status,
+                            )}`}
+                          >
+                            {ticket.status}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap py-3 text-right text-[13px] text-[var(--color-plum-muted)]">
+                          <time dateTime={ticket.createdAt}>
+                            {formatReadableDate(ticket.createdAt)}
+                          </time>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
 
             {/* Stacked mobile rows */}
             <ul className="space-y-3 md:hidden">
-              {tickets.map((ticket) => (
-                <li
-                  key={ticket.id}
-                  className="rounded-lg border border-[var(--color-border)] bg-white p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-[family-name:var(--font-mono)] text-[12px] font-bold text-[var(--color-plum)]">
-                      {ticket.reference}
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${getPriorityBadgeClass(
-                          ticket.priority,
-                        )}`}
+              {tickets.map((ticket) => {
+                const detailPath = `/app/tickets/${ticket.id}`
+                return (
+                  <li
+                    key={ticket.id}
+                    className="rounded-lg border border-[var(--color-border)] bg-white p-3.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Link
+                        to={detailPath}
+                        state={{ backTo: ticketsListLink }}
+                        className="font-[family-name:var(--font-mono)] text-[12px] font-bold text-[var(--color-plum)] underline-offset-4 hover:text-[var(--color-emerald)] hover:underline"
                       >
-                        {ticket.priority}
-                      </span>
-                      <span
-                        className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${getStatusBadgeClass(
-                          ticket.status,
-                        )}`}
-                      >
-                        {ticket.status}
-                      </span>
+                        {ticket.reference}
+                      </Link>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${getPriorityBadgeClass(
+                            ticket.priority,
+                          )}`}
+                        >
+                          {ticket.priority}
+                        </span>
+                        <span
+                          className={`inline-flex rounded px-2 py-0.5 text-[11px] font-semibold ${getStatusBadgeClass(
+                            ticket.status,
+                          )}`}
+                        >
+                          {ticket.status}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <p className="mt-2 text-[14px] font-medium leading-snug text-[var(--color-plum)]">
-                    {ticket.title}
-                  </p>
-                  <p className="mt-2 text-[12px] text-[var(--color-plum-muted)]">
-                    <time dateTime={ticket.createdAt}>
-                      {formatReadableDate(ticket.createdAt)}
-                    </time>
-                  </p>
-                </li>
-              ))}
+                    <p className="mt-2 text-[14px] font-medium leading-snug text-[var(--color-plum)]">
+                      <Link
+                        to={detailPath}
+                        state={{ backTo: ticketsListLink }}
+                        className="text-[var(--color-plum)] underline-offset-4 hover:text-[var(--color-emerald)] hover:underline"
+                      >
+                        {ticket.title}
+                      </Link>
+                    </p>
+                    <p className="mt-2 text-[12px] text-[var(--color-plum-muted)]">
+                      <time dateTime={ticket.createdAt}>
+                        {formatReadableDate(ticket.createdAt)}
+                      </time>
+                    </p>
+                  </li>
+                )
+              })}
             </ul>
           </>
         )}

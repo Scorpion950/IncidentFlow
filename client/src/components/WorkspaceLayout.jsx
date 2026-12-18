@@ -31,9 +31,13 @@ function WorkspaceMark() {
 }
 
 function getWorkspaceNavItems(role) {
-  // Additional workspace routes (Tickets, Create ticket, Profile, and admin-only Team)
+  // Additional workspace routes (Profile and admin-only Team)
   // will be registered here as those pages are implemented.
-  const items = [{ id: 'overview', label: 'Overview', to: '/app' }]
+  const items = [
+    { id: 'overview', label: 'Overview', to: '/app' },
+    { id: 'tickets', label: 'Tickets', to: '/app/tickets' },
+    { id: 'report-incident', label: 'Report incident', to: '/app/tickets/new' },
+  ]
 
   if (role === 'admin') {
     // Admin-only Team route will be appended here when implemented.
@@ -150,7 +154,12 @@ export default function WorkspaceLayout({
 
         <nav aria-label="Workspace navigation" className="mt-6 space-y-1">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.to
+            const isActive =
+              item.to === '/app' || item.to === '/app/tickets/new'
+                ? location.pathname === item.to
+                : location.pathname === item.to ||
+                  (location.pathname.startsWith(`${item.to}/`) &&
+                    !location.pathname.startsWith('/app/tickets/new'))
             return (
               <Link
                 key={item.id}
