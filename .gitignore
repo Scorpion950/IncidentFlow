@@ -24,6 +24,7 @@ lerna-debug.log*
 
 # Local development tooling & caches
 .vite/
+.vite-temp/
 coverage/
 .eslintcache
 .oxlintcache

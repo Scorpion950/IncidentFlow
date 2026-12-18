@@ -47,12 +47,14 @@ IncidentFlow/
 - npm
 - A MongoDB Atlas connection string
 
-### 1. Backend Setup
+### 1. Install Dependencies
 
 ```bash
-cd server
-npm install
+cd server && npm install
+cd ../client && npm install
 ```
+
+### 2. Configure Environment
 
 Copy `server/.env.example` to `server/.env` (if not already present) and configure your environment variables:
 
@@ -63,24 +65,26 @@ CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
 
-Start the backend server:
+> Make sure to replace placeholder brackets (such as `<db_password>`) with your actual MongoDB Atlas password without `<` or `>`.
+
+### 3. Run the Application
+
+From the project root (`IncidentFlow/`), you can run both frontend and backend together:
 
 ```bash
-# Development (Node watch mode)
-npm run dev
-
-# Production
-npm start
-```
-
-Verify the API health endpoint at `GET http://localhost:5000/api/health`.
-
-### 2. Frontend Setup
-
-```bash
-cd client
-npm install
 npm run dev
 ```
 
-The frontend development server runs at `http://localhost:5173`.
+Or run them separately:
+
+```bash
+# Backend (from server/)
+npm run dev    # development with node --watch
+npm start      # production
+
+# Frontend (from client/)
+npm run dev
+```
+
+- Frontend: `http://localhost:5173`
+- Backend health check: `GET http://localhost:5000/api/health`
