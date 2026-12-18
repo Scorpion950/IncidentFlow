@@ -1,10 +1,57 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import {
+  GuestOnlyRoute,
+  HomeOrWorkspaceRoute,
+  ProtectedRoute,
+} from './components/RouteGuards'
+import { AuthProvider } from './context/AuthContext'
+import AppWorkspacePage from './pages/AppWorkspacePage'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
+import RegisterPage from './pages/RegisterPage'
+
 function App() {
   return (
-    <main className="flex min-h-screen w-full items-center justify-center bg-slate-50 px-4 text-slate-900">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-        IncidentFlow
-      </h1>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomeOrWorkspaceRoute>
+                <HomePage />
+              </HomeOrWorkspaceRoute>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <GuestOnlyRoute>
+                <LoginPage />
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <GuestOnlyRoute>
+                <RegisterPage />
+              </GuestOnlyRoute>
+            }
+          />
+          <Route
+            path="/app"
+            element={
+              <ProtectedRoute>
+                <AppWorkspacePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
