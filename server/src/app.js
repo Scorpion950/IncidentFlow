@@ -4,7 +4,7 @@ import cors from 'cors'
 import express from 'express'
 import { errorHandler } from './middleware/errorHandler.js'
 import { notFoundHandler } from './middleware/notFound.js'
-import { getAllowedOrigin, verifyRequestOrigin } from './middleware/originCheck.js'
+import { isOriginAllowed, verifyRequestOrigin } from './middleware/originCheck.js'
 import authRoutes from './routes/authRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
 import ticketRoutes from './routes/ticketRoutes.js'
@@ -16,7 +16,12 @@ app.disable('x-powered-by')
 
 app.use(
   cors({
-    origin: getAllowedOrigin() || false,
+    origin(origin, callback) {
+      if (!origin || isOriginAllowed(origin)) {
+        return callback(null, true)
+      }
+      return callback(null, false)
+    },
     credentials: true,
   }),
 )

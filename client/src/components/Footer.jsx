@@ -1,19 +1,20 @@
 import { Link } from 'react-router-dom'
+import BrandLogo from './BrandLogo'
 
 const FOOTER_COLUMNS = [
   {
     heading: 'WORKFLOW',
     links: [
-      { label: 'How it works', href: '/#how-it-works', isAnchor: true },
       { label: 'Example incident', href: '/#example-walkthrough', isAnchor: true },
       { label: 'Sample queue', href: '/#examples', isAnchor: true },
+      { label: 'Smart triage', href: '/#smart-triage', isAnchor: true },
     ],
   },
   {
     heading: 'TARGETS & RULES',
     links: [
-      { label: 'Resolution targets', href: '/#sla-targets', isAnchor: true },
-      { label: 'Role permissions', href: '/#how-it-works', isAnchor: true },
+      { label: 'Priority deadlines', href: '/#sla-targets', isAnchor: true },
+      { label: 'Role workflows', href: '/#how-it-works', isAnchor: true },
       { label: 'FAQ', href: '/#faq', isAnchor: true },
     ],
   },
@@ -34,9 +35,10 @@ export default function Footer() {
           <div>
             <Link
               to="/"
-              className="font-[family-name:var(--font-display)] text-[22px] font-bold text-[var(--color-plum)]"
+              className="inline-flex items-center no-underline"
+              aria-label="IncidentFlow home"
             >
-              IncidentFlow
+              <BrandLogo size="sm" />
             </Link>
             <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-[var(--color-plum-soft)]">
               Structured incident reporting, advisory specialist matching, and

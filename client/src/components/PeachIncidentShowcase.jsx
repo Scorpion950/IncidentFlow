@@ -1,11 +1,68 @@
+import { useEffect, useRef } from 'react'
+import RevealOnScroll from './RevealOnScroll'
+
 export default function PeachIncidentShowcase() {
+  const sectionRef = useRef(null)
+  const colRefs = useRef([])
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (mediaQuery.matches) return undefined
+
+    let frameId = 0
+
+    const updateParallax = () => {
+      frameId = 0
+      if (window.innerWidth < 1024) {
+        colRefs.current.forEach((col) => {
+          if (col) col.style.transform = ''
+        })
+        return
+      }
+
+      const sectionEl = sectionRef.current
+      if (!sectionEl) return
+      const rect = sectionEl.getBoundingClientRect()
+      const viewportHeight = window.innerHeight || 640
+      const centerOffset =
+        (rect.top + rect.height / 2 - viewportHeight / 2) / viewportHeight
+      const clamped = Math.max(-1, Math.min(1, centerOffset))
+      const multipliers = [22, -18, 24, -14]
+
+      colRefs.current.forEach((col, index) => {
+        if (!col) return
+        const shiftY = (clamped * multipliers[index]).toFixed(1)
+        col.style.transform = `translate3d(0, ${shiftY}px, 0)`
+      })
+    }
+
+    const scheduleUpdate = () => {
+      if (!frameId) {
+        frameId = window.requestAnimationFrame(updateParallax)
+      }
+    }
+
+    updateParallax()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate, { passive: true })
+
+    return () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId)
+      }
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+    }
+  }, [])
+
   return (
     <section
+      ref={sectionRef}
       id="example-walkthrough"
       aria-labelledby="example-walkthrough-heading"
       className="if-section-anchor pb-16 sm:pb-20"
     >
-      <div className="if-container">
+      <RevealOnScroll className="if-container">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
           <h2
             id="example-walkthrough-heading"
@@ -18,12 +75,17 @@ export default function PeachIncidentShowcase() {
           </span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl bg-[var(--color-peach)] px-5 py-7 sm:px-8 sm:py-9">
+        <div className="overflow-hidden rounded-2xl bg-[var(--color-peach)] px-4 py-7 sm:px-8 sm:py-10">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start lg:gap-5">
             {/* Column 1: Reporter submission */}
-            <div className="flex flex-col gap-4 lg:pt-6">
-              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
+            <div
+              ref={(el) => {
+                colRefs.current[0] = el
+              }}
+              className="flex flex-col gap-4 will-change-transform lg:pt-6"
+            >
+              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-plum-muted)]">
                     1. REPORTER VIEW
                   </span>
@@ -43,21 +105,25 @@ export default function PeachIncidentShowcase() {
                 </p>
                 <dl className="mt-3 space-y-1.5 border-t border-[var(--color-border)] pt-3 text-[12px]">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-plum-muted)]">Affected module</dt>
-                    <dd className="font-semibold text-[var(--color-plum)]">
+                    <dt className="text-[var(--color-plum-muted)]">
+                      Affected module
+                    </dt>
+                    <dd className="text-right font-semibold text-[var(--color-plum)]">
                       Payment Gateway
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-plum-muted)]">Internal notes</dt>
-                    <dd className="font-medium text-[var(--color-plum-muted)]">
+                    <dt className="text-[var(--color-plum-muted)]">
+                      Internal notes
+                    </dt>
+                    <dd className="text-right font-medium text-[var(--color-plum-muted)]">
                       Hidden from reporter
                     </dd>
                   </div>
                 </dl>
               </article>
 
-              <div className="rounded-xl border border-[var(--color-border)] bg-white/75 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
+              <div className="rounded-xl border border-[var(--color-border)] bg-white/80 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
                 Reporter can edit details while status is{' '}
                 <strong className="font-semibold text-[var(--color-plum)]">
                   Open
@@ -67,14 +133,19 @@ export default function PeachIncidentShowcase() {
             </div>
 
             {/* Column 2: Payment developer triage */}
-            <div className="flex flex-col gap-4">
-              <div className="rounded-xl border border-[var(--color-border)] bg-white/75 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
+            <div
+              ref={(el) => {
+                colRefs.current[1] = el
+              }}
+              className="flex flex-col gap-4 will-change-transform"
+            >
+              <div className="rounded-xl border border-[var(--color-border)] bg-white/80 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
                 Affected module stays separate from the suspected technical
                 cause.
               </div>
 
-              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
+              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-plum-muted)]">
                     2. TECHNICAL TRIAGE
                   </span>
@@ -91,14 +162,18 @@ export default function PeachIncidentShowcase() {
                 </p>
                 <dl className="mt-3 space-y-1.5 border-t border-[var(--color-border)] pt-3 text-[12px]">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-plum-muted)]">Affected module</dt>
-                    <dd className="font-semibold text-[var(--color-plum)]">
+                    <dt className="text-[var(--color-plum-muted)]">
+                      Affected module
+                    </dt>
+                    <dd className="text-right font-semibold text-[var(--color-plum)]">
                       Payment Gateway
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[var(--color-plum-muted)]">Suspected cause</dt>
-                    <dd className="font-semibold text-[var(--color-emerald)]">
+                    <dt className="text-[var(--color-plum-muted)]">
+                      Suspected cause
+                    </dt>
+                    <dd className="text-right font-semibold text-[var(--color-emerald)]">
                       Database
                     </dd>
                   </div>
@@ -107,9 +182,14 @@ export default function PeachIncidentShowcase() {
             </div>
 
             {/* Column 3: Admin specialist recommendation */}
-            <div className="flex flex-col gap-4 lg:pt-8">
-              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
+            <div
+              ref={(el) => {
+                colRefs.current[2] = el
+              }}
+              className="flex flex-col gap-4 will-change-transform lg:pt-8"
+            >
+              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-plum-muted)]">
                     3. ADMIN ADVICE
                   </span>
@@ -125,22 +205,22 @@ export default function PeachIncidentShowcase() {
                 </p>
 
                 <ul className="mt-3 space-y-2 text-[12px]">
-                  <li className="flex items-center justify-between rounded-lg border border-[var(--color-emerald)]/30 bg-[var(--color-cream)] px-2.5 py-2">
-                    <div>
-                      <p className="font-semibold text-[var(--color-plum)]">
+                  <li className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-emerald)]/30 bg-[var(--color-cream)] px-2.5 py-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[var(--color-plum)]">
                         1. Priya • Database
                       </p>
                       <p className="text-[11px] text-[var(--color-emerald)]">
-                        Category match • Selected by admin
+                        Category match • Selected
                       </p>
                     </div>
                     <span className="shrink-0 whitespace-nowrap font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--color-plum)]">
                       2 active
                     </span>
                   </li>
-                  <li className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-2.5 py-1.5">
-                    <div>
-                      <p className="font-medium text-[var(--color-plum)]">
+                  <li className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] px-2.5 py-1.5">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-[var(--color-plum)]">
                         2. Aman • Database
                       </p>
                       <p className="text-[11px] text-[var(--color-plum-muted)]">
@@ -151,9 +231,9 @@ export default function PeachIncidentShowcase() {
                       4 active
                     </span>
                   </li>
-                  <li className="flex items-center justify-between rounded-lg border border-[var(--color-border)] px-2.5 py-1.5">
-                    <div>
-                      <p className="font-medium text-[var(--color-plum)]">
+                  <li className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] px-2.5 py-1.5">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-[var(--color-plum)]">
                         3. Rahul • Payment Int.
                       </p>
                     </div>
@@ -166,9 +246,14 @@ export default function PeachIncidentShowcase() {
             </div>
 
             {/* Column 4: Public resolution update */}
-            <div className="flex flex-col gap-4 lg:pt-2">
-              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between gap-2">
+            <div
+              ref={(el) => {
+                colRefs.current[3] = el
+              }}
+              className="flex flex-col gap-4 will-change-transform lg:pt-2"
+            >
+              <article className="rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-plum-muted)]">
                     4. RESOLUTION UPDATE
                   </span>
@@ -190,7 +275,7 @@ export default function PeachIncidentShowcase() {
                     “Checkout latency is resolved and verified.”
                   </p>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border)] pt-2.5 text-[11px]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-2.5 text-[11px]">
                   <span className="font-semibold text-[var(--color-emerald)]">
                     SLA: Met (8h target)
                   </span>
@@ -200,7 +285,7 @@ export default function PeachIncidentShowcase() {
                 </div>
               </article>
 
-              <div className="rounded-xl border border-[var(--color-border)] bg-white/75 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
+              <div className="rounded-xl border border-[var(--color-border)] bg-white/80 px-4 py-3 text-[12px] text-[var(--color-plum-soft)]">
                 Admin verifies fix and transitions ticket to{' '}
                 <strong className="font-semibold text-[var(--color-plum)]">
                   Closed
@@ -210,7 +295,7 @@ export default function PeachIncidentShowcase() {
             </div>
           </div>
         </div>
-      </div>
+      </RevealOnScroll>
     </section>
   )
 }

@@ -57,6 +57,13 @@ export default function LoginPage() {
             message:
               'This account has been deactivated. Contact an administrator to restore access.',
           })
+        } else if (error.kind === 'forbidden') {
+          setFormError({
+            kind: 'forbidden',
+            message:
+              error.message ||
+              'You do not have permission to sign in with this request.',
+          })
         } else if (error.kind === 'rate_limit') {
           setFormError({
             kind: 'rate_limit',
@@ -68,6 +75,12 @@ export default function LoginPage() {
           setFormError({
             kind: 'network',
             message: error.message,
+          })
+        } else if (error.kind === 'server') {
+          setFormError({
+            kind: 'server',
+            message:
+              error.message || 'Server error while signing in. Please try again.',
           })
         } else {
           setFormError({
@@ -149,7 +162,7 @@ export default function LoginPage() {
               className="mt-5 rounded-lg border border-[#9E1C35]/35 bg-[var(--color-blush)] p-3.5 text-[14px] text-[#7D1429]"
             >
               <p className="font-medium">{formError.message}</p>
-              {formError.kind === 'network' && (
+              {(formError.kind === 'network' || formError.kind === 'server') && (
                 <button
                   type="button"
                   onClick={submitLogin}

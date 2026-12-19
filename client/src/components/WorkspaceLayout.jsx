@@ -1,34 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
-
-function WorkspaceMark() {
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M16 4C9.373 4 4 9.373 4 16C4 22.627 9.373 28 16 28C21.5 28 26.134 24.298 27.552 19.25"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M11.5 16.2L14.8 19.5L22.5 11.2"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="25.5" cy="9" r="2.2" fill="currentColor" />
-    </svg>
-  )
-}
+import BrandLogo from './BrandLogo'
 
 function getWorkspaceNavItems(role) {
   // Additional workspace routes (Profile and admin-only Team)
@@ -144,12 +117,10 @@ export default function WorkspaceLayout({
         <Link
           to="/app"
           onClick={onNavigate}
-          className="inline-flex items-center gap-2 text-[var(--color-plum)] no-underline"
+          className="inline-flex items-center no-underline"
+          aria-label="IncidentFlow workspace overview"
         >
-          <WorkspaceMark />
-          <span className="font-[family-name:var(--font-display)] text-[21px] font-medium tracking-tight">
-            IncidentFlow
-          </span>
+          <BrandLogo size="sm" />
         </Link>
 
         <nav aria-label="Workspace navigation" className="mt-6 space-y-1">
@@ -223,12 +194,10 @@ export default function WorkspaceLayout({
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--color-border)] bg-[var(--color-header)] px-4 md:hidden">
           <Link
             to="/app"
-            className="inline-flex min-w-0 items-center gap-2 text-[var(--color-plum)] no-underline"
+            className="inline-flex min-w-0 items-center no-underline"
+            aria-label="IncidentFlow workspace overview"
           >
-            <WorkspaceMark />
-            <span className="truncate font-[family-name:var(--font-display)] text-[20px] font-medium">
-              IncidentFlow
-            </span>
+            <BrandLogo size="sm" />
           </Link>
 
           <button

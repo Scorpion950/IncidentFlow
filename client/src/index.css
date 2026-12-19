@@ -83,22 +83,15 @@
 }
 
 .if-hollow-period {
-  position: relative;
   display: inline-block;
-  width: 0.24em;
-  color: transparent;
-}
-
-.if-hollow-period::after {
-  content: '';
-  position: absolute;
-  left: 0.04em;
-  bottom: 0.16em;
-  width: 0.16em;
-  height: 0.16em;
-  border: 1.5px solid var(--color-plum);
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.06em;
+  border: 1.6px solid var(--color-plum);
   border-radius: 9999px;
+  vertical-align: baseline;
   pointer-events: none;
+  user-select: none;
 }
 
 .if-hollow-word {
@@ -116,7 +109,45 @@
   margin-left: -4%;
   background-color: var(--color-blush);
   transform: rotate(-2deg);
-  padding-block: 1.65rem;
+  padding-block: 1.5rem;
+}
+
+@keyframes ifMarqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.if-marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.if-marquee-viewport:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: -2px;
+}
+
+.if-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ifMarqueeScroll 58s linear infinite;
+}
+
+@media (min-width: 640px) {
+  .if-marquee-track {
+    animation-duration: 72s;
+  }
+}
+
+.if-marquee-viewport:hover .if-marquee-track,
+.if-marquee-viewport:focus-within .if-marquee-track,
+.if-marquee-track--paused {
+  animation-play-state: paused;
 }
 
 .if-carousel-track {
@@ -144,9 +175,65 @@
   border-radius: 9999px;
 }
 
+@keyframes ifFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.if-hero-enter {
+  animation: ifFadeSlideUp 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.if-hero-enter-delay-1 {
+  animation-delay: 90ms;
+}
+
+.if-hero-enter-delay-2 {
+  animation-delay: 170ms;
+}
+
+.if-reveal-ready {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.if-reveal-ready.if-reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .if-hero-enter,
+  .if-hero-enter-delay-1,
+  .if-hero-enter-delay-2 {
+    animation: none;
+  }
+
+  .if-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .if-reveal-ready {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   *,

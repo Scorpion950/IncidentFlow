@@ -1,15 +1,14 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { getSafeReturnPath } from '../utils/redirectUtils'
+import BrandLogo from './BrandLogo'
 
 function SessionLoadingView() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-cream)] px-4 text-[var(--color-plum)]">
       <div className="text-center">
-        <p className="font-[family-name:var(--font-display)] text-[26px] font-medium">
-          IncidentFlow
-        </p>
-        <p className="mt-2 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[var(--color-plum-muted)]">
+        <BrandLogo size="md" className="justify-center" />
+        <p className="mt-3 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[var(--color-plum-muted)]">
           Checking session...
         </p>
       </div>
@@ -21,7 +20,10 @@ function ServerUnreachableView({ error, onRetry }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-cream)] px-4 text-[var(--color-plum)]">
       <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-header)] p-8 text-center shadow-xs">
-        <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-plum-muted)]">
+        <div className="flex justify-center">
+          <BrandLogo size="sm" />
+        </div>
+        <p className="mt-4 font-[family-name:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-plum-muted)]">
           CONNECTION ISSUE
         </p>
         <h1 className="mt-2 text-[32px] font-medium text-[var(--color-plum)]">

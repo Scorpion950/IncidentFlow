@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FAQ_ITEMS } from '../data/homeContent'
+import { IncidentFlowLogoMark } from './BrandLogo'
+import RevealOnScroll from './RevealOnScroll'
 
 export default function FaqAndRegisterBand() {
   const [openId, setOpenId] = useState(FAQ_ITEMS[0].id)
@@ -90,42 +92,20 @@ export default function FaqAndRegisterBand() {
         aria-labelledby="register-panel-heading"
         className="pb-18 pt-4 sm:pb-24"
       >
-        <div className="if-container">
+        <RevealOnScroll className="if-container">
           <div className="overflow-hidden rounded-2xl bg-[var(--color-emerald)] px-6 py-12 text-[var(--color-cream)] sm:px-12 sm:py-14">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-cream)]">
+                    <IncidentFlowLogoMark size={30} />
+                  </div>
                   <h2
                     id="register-panel-heading"
                     className="text-[36px] font-medium leading-[1.08] text-[var(--color-cream)] sm:text-[48px]"
                   >
                     Follow every issue cleanly
                   </h2>
-                  <svg
-                    width="34"
-                    height="34"
-                    viewBox="0 0 34 34"
-                    fill="none"
-                    aria-hidden="true"
-                    className="shrink-0 text-[var(--color-cream)]"
-                  >
-                    <rect
-                      x="4"
-                      y="6"
-                      width="26"
-                      height="22"
-                      rx="5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                    <path
-                      d="M11 17L15 21L23 13"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
                 </div>
 
                 <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-[var(--color-cream)]/90 sm:text-[18px]">
@@ -152,7 +132,7 @@ export default function FaqAndRegisterBand() {
 
               <div className="lg:col-span-5">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-xl bg-[var(--color-cream)] p-4 text-[var(--color-plum)] shadow-md sm:-rotate-2">
+                  <div className="rounded-xl bg-[var(--color-cream)] p-4 text-[var(--color-plum)] shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:-rotate-2">
                     <span className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--color-plum-muted)]">
                       PUBLIC REPORT
                     </span>
@@ -163,7 +143,7 @@ export default function FaqAndRegisterBand() {
                       Payment Gateway • Similar matches checked
                     </p>
                   </div>
-                  <div className="mt-4 rounded-xl bg-[var(--color-peach)] p-4 text-[var(--color-plum)] shadow-md sm:rotate-2">
+                  <div className="mt-4 rounded-xl bg-[var(--color-peach)] p-4 text-[var(--color-plum)] shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:rotate-2">
                     <span className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--color-emerald)]">
                       SLA OUTCOME
                     </span>
@@ -178,7 +158,7 @@ export default function FaqAndRegisterBand() {
               </div>
             </div>
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
     </>
   )
