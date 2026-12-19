@@ -24,7 +24,7 @@ function CreateTicketFormShell({ user, onSessionInvalidated }) {
   const backTo = isValidWorkspacePath(candidateBack)
     ? getSafeReturnPath(candidateBack)
     : '/app/tickets'
-  const backLabel = backTo === '/app' ? 'Back to overview' : 'Back to tickets'
+  const backLabel = backTo === '/app' ? 'Back to dashboard' : 'Back to tickets'
 
   const [values, setValues] = useState(() => getInitialCreateFormValues(user.role))
   const [errors, setErrors] = useState({})

@@ -187,6 +187,8 @@ const ticketSchema = new mongoose.Schema(
 ticketSchema.index({ reportedBy: 1, createdAt: -1 })
 ticketSchema.index({ assignedDeveloper: 1, status: 1, createdAt: -1 })
 ticketSchema.index({ status: 1, priority: 1, createdAt: -1 })
+ticketSchema.index({ status: 1, resolvedAt: -1 })
+ticketSchema.index({ status: 1, slaDeadline: 1 })
 ticketSchema.index({ affectedModule: 1 })
 ticketSchema.index({ createdAt: -1 })
 

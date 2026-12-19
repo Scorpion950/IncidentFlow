@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, apiRequest } from '../services/apiClient'
+import { updateCurrentProfile } from '../services/userService'
 import { AuthContext } from './useAuth'
 
 export function AuthProvider({ children }) {
@@ -154,6 +155,18 @@ export function AuthProvider({ children }) {
     setSessionNotice(null)
   }, [])
 
+  const updateProfileName = useCallback(async (nextName) => {
+    const epoch = authEpochRef.current
+    const data = await updateCurrentProfile({ name: nextName })
+    if (epoch !== authEpochRef.current) return null
+
+    if (data?.user) {
+      setUser(data.user)
+      return data.user
+    }
+    return null
+  }, [])
+
   const value = {
     user,
     status,
@@ -166,6 +179,7 @@ export function AuthProvider({ children }) {
     restoreSession,
     handleSessionInvalidated,
     clearSessionNotice,
+    updateProfileName,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

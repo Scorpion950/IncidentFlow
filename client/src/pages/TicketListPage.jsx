@@ -249,6 +249,16 @@ function TicketListContent({ userRole, userId }) {
       page: 1,
     }
 
+    if (field === 'status') {
+      if (value === '__active__') {
+        next.status = ''
+        next.activeOnly = true
+      } else {
+        next.status = value
+        next.activeOnly = false
+      }
+    }
+
     if (field === 'assignmentStatus' && value === 'unassigned') {
       next.assignedDeveloper = ''
     }
@@ -338,7 +348,7 @@ function TicketListContent({ userRole, userId }) {
   }
 
   const secondaryFilterCount = [
-    filters.status,
+    filters.status || (filters.activeOnly ? 'active' : ''),
     filters.priority,
     filters.affectedModule,
     filters.assignmentStatus,
@@ -364,11 +374,12 @@ function TicketListContent({ userRole, userId }) {
         </label>
         <select
           id="filter-status"
-          value={filters.status}
+          value={filters.activeOnly ? '__active__' : filters.status}
           onChange={(e) => handleFilterChange('status', e.target.value)}
           className="mt-1 h-9 w-full rounded-md border border-[var(--color-border-strong)] bg-white px-2.5 text-[13px] text-[var(--color-plum)]"
         >
           <option value="">All statuses</option>
+          <option value="__active__">Active (Open, In Progress, Reopened)</option>
           {TICKET_STATUSES.map((status) => (
             <option key={status} value={status}>
               {status}

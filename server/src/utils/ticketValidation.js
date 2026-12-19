@@ -1,4 +1,5 @@
 import {
+  ACTIVE_ASSIGNED_STATUSES,
   COMMENT_VISIBILITIES,
   ISSUE_CATEGORIES,
   SLA_STATES,
@@ -658,6 +659,7 @@ export function validateTicketListQuery(query, user) {
     search,
     priority,
     status,
+    activeOnly,
     affectedModule,
     assignedDeveloper,
     assignmentStatus,
@@ -701,6 +703,21 @@ export function validateTicketListQuery(query, user) {
       return { error: statusResult.error, statusCode: 400 }
     }
     filter.status = statusResult.data
+  }
+
+  if (activeOnly !== undefined && activeOnly !== '') {
+    if (activeOnly !== 'true' && activeOnly !== 'false') {
+      return { error: 'activeOnly must be true or false', statusCode: 400 }
+    }
+    if (activeOnly === 'true') {
+      if (filter.status) {
+        return {
+          error: 'Cannot combine activeOnly with a specific status filter',
+          statusCode: 400,
+        }
+      }
+      filter.status = { $in: ACTIVE_ASSIGNED_STATUSES }
+    }
   }
 
   if (affectedModule !== undefined && affectedModule !== '') {

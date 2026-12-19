@@ -3,6 +3,7 @@ import {
   GuestOnlyRoute,
   HomeOrWorkspaceRoute,
   ProtectedRoute,
+  RoleProtectedRoute,
 } from './components/RouteGuards'
 import { AuthProvider } from './context/AuthContext'
 import AppWorkspacePage from './pages/AppWorkspacePage'
@@ -11,7 +12,9 @@ import EditTicketPage from './pages/EditTicketPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
+import TeamPage from './pages/TeamPage'
 import TicketDetailPage from './pages/TicketDetailPage'
 import TicketListPage from './pages/TicketListPage'
 
@@ -81,6 +84,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <TicketDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/team"
+            element={
+              <RoleProtectedRoute allowedRoles={['admin']}>
+                <TeamPage />
+              </RoleProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

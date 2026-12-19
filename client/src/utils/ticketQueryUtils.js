@@ -17,6 +17,7 @@ export function getDefaultTicketFilters(userRole) {
     tab: userRole === 'developer' ? 'reported' : '',
     search: '',
     status: '',
+    activeOnly: false,
     priority: '',
     affectedModule: '',
     assignmentStatus: '',
@@ -43,6 +44,7 @@ export function parseTicketFiltersFromSearchParams(searchParams, userRole) {
 
   const rawStatus = searchParams.get('status') || ''
   const status = TICKET_STATUSES.includes(rawStatus) ? rawStatus : ''
+  const activeOnly = !status && searchParams.get('activeOnly') === 'true'
 
   const rawPriority = searchParams.get('priority') || ''
   const priority = TICKET_PRIORITIES.includes(rawPriority) ? rawPriority : ''
@@ -78,6 +80,7 @@ export function parseTicketFiltersFromSearchParams(searchParams, userRole) {
     tab,
     search,
     status,
+    activeOnly,
     priority,
     affectedModule,
     assignmentStatus,
@@ -101,6 +104,9 @@ export function buildUrlSearchParamsFromFilters(filters, userRole) {
   }
 
   if (filters.status) params.set('status', filters.status)
+  if (!filters.status && filters.activeOnly) {
+    params.set('activeOnly', 'true')
+  }
   if (filters.priority) params.set('priority', filters.priority)
   if (filters.affectedModule) {
     params.set('affectedModule', filters.affectedModule)
@@ -142,6 +148,9 @@ export function buildApiQueryFromFilters(filters, userRole) {
   }
 
   if (filters.status) query.status = filters.status
+  if (!filters.status && filters.activeOnly) {
+    query.activeOnly = 'true'
+  }
   if (filters.priority) query.priority = filters.priority
   if (filters.affectedModule) query.affectedModule = filters.affectedModule
   if (filters.assignmentStatus) {
@@ -168,6 +177,7 @@ export function hasActiveTicketFilters(filters, userRole) {
   return Boolean(
     (filters.search || '').trim() ||
       filters.status ||
+      filters.activeOnly ||
       filters.priority ||
       filters.affectedModule ||
       filters.assignmentStatus ||

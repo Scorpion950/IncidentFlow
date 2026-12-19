@@ -1,28 +1,44 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { formatRoleLabel } from '../utils/userUtils'
 import BrandLogo from './BrandLogo'
 
 function getWorkspaceNavItems(role) {
-  // Additional workspace routes (Profile and admin-only Team)
-  // will be registered here as those pages are implemented.
-  const items = [
-    { id: 'overview', label: 'Overview', to: '/app' },
-    { id: 'tickets', label: 'Tickets', to: '/app/tickets' },
-    { id: 'report-incident', label: 'Report incident', to: '/app/tickets/new' },
-  ]
-
   if (role === 'admin') {
-    // Admin-only Team route will be appended here when implemented.
+    return [
+      { id: 'dashboard', label: 'Dashboard', to: '/app' },
+      { id: 'tickets', label: 'All tickets', to: '/app/tickets' },
+      { id: 'report-incident', label: 'Report incident', to: '/app/tickets/new' },
+      { id: 'team', label: 'Team', to: '/app/team' },
+      { id: 'profile', label: 'Profile', to: '/app/profile' },
+    ]
   }
 
-  return items
-}
+  if (role === 'developer') {
+    return [
+      { id: 'dashboard', label: 'Dashboard', to: '/app' },
+      {
+        id: 'assigned-to-me',
+        label: 'Assigned to me',
+        to: '/app/tickets?view=assigned',
+      },
+      {
+        id: 'reported-by-me',
+        label: 'Reported by me',
+        to: '/app/tickets?view=reported',
+      },
+      { id: 'report-incident', label: 'Report incident', to: '/app/tickets/new' },
+      { id: 'profile', label: 'Profile', to: '/app/profile' },
+    ]
+  }
 
-function formatRoleLabel(role) {
-  if (role === 'admin') return 'Admin'
-  if (role === 'developer') return 'Developer'
-  return 'User'
+  return [
+    { id: 'dashboard', label: 'Dashboard', to: '/app' },
+    { id: 'my-tickets', label: 'My tickets', to: '/app/tickets' },
+    { id: 'report-incident', label: 'Report incident', to: '/app/tickets/new' },
+    { id: 'profile', label: 'Profile', to: '/app/profile' },
+  ]
 }
 
 export default function WorkspaceLayout({
@@ -45,6 +61,14 @@ export default function WorkspaceLayout({
   const logoutInFlightRef = useRef(false)
 
   const navItems = getWorkspaceNavItems(user?.role)
+  const currentSearchParams = new URLSearchParams(location.search)
+  const currentTicketView = currentSearchParams.get('view') || ''
+  const backToState =
+    typeof location.state?.backTo === 'string' ? location.state.backTo : ''
+  const backToQuery = backToState.includes('?') ? backToState.split('?')[1] : ''
+  const backToView = backToQuery
+    ? new URLSearchParams(backToQuery).get('view') || ''
+    : ''
 
   useEffect(() => {
     if (drawerOpen) {
@@ -125,12 +149,35 @@ export default function WorkspaceLayout({
 
         <nav aria-label="Workspace navigation" className="mt-6 space-y-1">
           {navItems.map((item) => {
-            const isActive =
-              item.to === '/app' || item.to === '/app/tickets/new'
-                ? location.pathname === item.to
-                : location.pathname === item.to ||
-                  (location.pathname.startsWith(`${item.to}/`) &&
-                    !location.pathname.startsWith('/app/tickets/new'))
+            let isActive = false
+            if (item.to === '/app') {
+              isActive = location.pathname === '/app'
+            } else if (item.to === '/app/tickets/new') {
+              isActive = location.pathname === '/app/tickets/new'
+            } else if (item.to === '/app/tickets?view=assigned') {
+              isActive =
+                (location.pathname === '/app/tickets' &&
+                  currentTicketView === 'assigned') ||
+                (location.pathname.startsWith('/app/tickets/') &&
+                  location.pathname !== '/app/tickets/new' &&
+                  backToView === 'assigned')
+            } else if (item.to === '/app/tickets?view=reported') {
+              isActive =
+                (location.pathname === '/app/tickets' &&
+                  currentTicketView !== 'assigned') ||
+                (location.pathname.startsWith('/app/tickets/') &&
+                  location.pathname !== '/app/tickets/new' &&
+                  backToView !== 'assigned')
+            } else if (item.to === '/app/tickets') {
+              isActive =
+                location.pathname === '/app/tickets' ||
+                (location.pathname.startsWith('/app/tickets/') &&
+                  location.pathname !== '/app/tickets/new')
+            } else {
+              isActive =
+                location.pathname === item.to ||
+                location.pathname.startsWith(`${item.to}/`)
+            }
             return (
               <Link
                 key={item.id}
