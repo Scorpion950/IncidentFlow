@@ -18,7 +18,7 @@ export default function SummaryMetricCard({
   to,
   tone = 'default',
 }) {
-  const cardClass = `flex flex-col justify-between rounded-xl border p-5 shadow-xs transition-colors ${
+  const cardClass = `flex min-w-0 flex-col rounded-xl border p-5 shadow-xs transition-colors ${
     TONE_STYLES[tone] || TONE_STYLES.default
   }`
 

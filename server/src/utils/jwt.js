@@ -12,7 +12,8 @@ function getJwtConfig() {
   const expiresIn = process.env.JWT_EXPIRES_IN?.trim() || '1d'
   const maxAge = parseDurationToMs(expiresIn) ?? 24 * 60 * 60 * 1000
 
-  return { secret, expiresIn, maxAge }
+  // jsonwebtoken treats numeric strings as milliseconds. Use seconds explicitly.
+  return { secret, expiresIn: maxAge / 1000, maxAge }
 }
 
 export function signAuthToken(user) {

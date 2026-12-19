@@ -142,7 +142,7 @@ export default function AdminDashboardView({
         </Link>
 
         <Link
-          to={buildFilteredTicketsLink({ slaState: 'Breached' })}
+          to={buildFilteredTicketsLink({ slaState: 'Breached', activeOnly: true })}
           className="rounded-lg p-2 transition-colors hover:bg-white"
         >
           <span className="block text-[11px] font-medium uppercase tracking-wide text-[var(--color-plum-muted)]">

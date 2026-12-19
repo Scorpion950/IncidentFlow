@@ -124,6 +124,12 @@
   }
 }
 
+.if-workflow-stage {
+  --stage-space: clamp(2rem, 4.2vw, 4rem);
+  gap: var(--stage-space);
+  padding-inline-end: var(--stage-space);
+}
+
 .if-marquee-viewport {
   overflow: hidden;
   width: 100%;
@@ -138,12 +144,12 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: ifMarqueeScroll 58s linear infinite;
+  animation: ifMarqueeScroll 68s linear infinite;
 }
 
 @media (min-width: 640px) {
   .if-marquee-track {
-    animation-duration: 72s;
+    animation-duration: 96s;
   }
 }
 

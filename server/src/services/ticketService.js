@@ -48,11 +48,13 @@ export async function populateTicketUsers(ticket, session) {
     {
       path: 'reportedBy',
       select: TICKET_USER_POPULATE_FIELDS,
+      ordered: Boolean(session),
       options: session ? { session } : undefined,
     },
     {
       path: 'assignedDeveloper',
       select: TICKET_USER_POPULATE_FIELDS,
+      ordered: Boolean(session),
       options: session ? { session } : undefined,
     },
   ])
@@ -94,7 +96,7 @@ async function lockAndVerifyActiveDeveloper(developerId, session) {
   const developer = await User.findOneAndUpdate(
     { _id: developerId, role: 'developer', isActive: true },
     { $currentDate: { updatedAt: true } },
-    { new: true, session },
+    { returnDocument: 'after', session },
   )
 
   if (developer) {
@@ -143,7 +145,7 @@ async function updateTicketAtomic({
       $inc: { version: 1, ...incFields },
     },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
       session,
     },
@@ -433,6 +435,10 @@ export async function updateTicketWithConcurrency({
 
     if (ticket.version !== clientVersion) {
       throw buildVersionConflictError()
+    }
+
+    if (ticket.status === 'Resolved' && Object.hasOwn(updates, 'suspectedIssueCategory')) {
+      throw new AppError('Cannot modify category of Resolved tickets until reopened', 400)
     }
 
     const updated = await updateTicketAtomic({
@@ -847,7 +853,7 @@ export async function transitionTicketStatus({
             isActive: true,
           },
           { $currentDate: { updatedAt: true } },
-          { new: true, session },
+          { returnDocument: 'after', session },
         )
         if (!assignee) {
           setFields.assignedDeveloper = null
@@ -864,7 +870,7 @@ export async function transitionTicketStatus({
           status: 'Reopened',
           reason: statusData.reason,
         },
-        description: `Incident reopened: ${statusData.reason}`,
+        description: 'Incident reopened',
         visibility: 'public',
       }
     }

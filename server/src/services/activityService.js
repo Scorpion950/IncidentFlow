@@ -11,7 +11,8 @@ export async function recordActivities(entries, session) {
     return []
   }
 
-  return Activity.create(entries, session ? { session } : undefined)
+  // Multi-event writes must run sequentially inside a MongoDB transaction.
+  return Activity.create(entries, session ? { session, ordered: true } : {})
 }
 
 export function getVisibleActivityFilter(user, ticket) {

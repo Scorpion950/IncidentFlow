@@ -63,6 +63,7 @@ export default function DeveloperDashboardView({
           to={buildFilteredTicketsLink({
             view: 'assigned',
             slaState: 'Breached',
+            activeOnly: true,
           })}
           tone={Number(summary.breachedSla) > 0 ? 'danger' : 'default'}
         />

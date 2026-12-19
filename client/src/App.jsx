@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import {
   GuestOnlyRoute,
@@ -6,7 +7,6 @@ import {
   RoleProtectedRoute,
 } from './components/RouteGuards'
 import { AuthProvider } from './context/AuthContext'
-import AppWorkspacePage from './pages/AppWorkspacePage'
 import CreateTicketPage from './pages/CreateTicketPage'
 import EditTicketPage from './pages/EditTicketPage'
 import HomePage from './pages/HomePage'
@@ -15,8 +15,10 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import TeamPage from './pages/TeamPage'
-import TicketDetailPage from './pages/TicketDetailPage'
 import TicketListPage from './pages/TicketListPage'
+
+const AppWorkspacePage = lazy(() => import('./pages/AppWorkspacePage'))
+const TicketDetailPage = lazy(() => import('./pages/TicketDetailPage'))
 
 function App() {
   return (
@@ -51,7 +53,9 @@ function App() {
             path="/app"
             element={
               <ProtectedRoute>
-                <AppWorkspacePage />
+                <Suspense fallback={<p role="status" className="if-container py-8">Loading dashboard…</p>}>
+                  <AppWorkspacePage />
+                </Suspense>
               </ProtectedRoute>
             }
           />
@@ -83,7 +87,9 @@ function App() {
             path="/app/tickets/:id"
             element={
               <ProtectedRoute>
-                <TicketDetailPage />
+                <Suspense fallback={<p role="status" className="if-container py-8">Loading incident…</p>}>
+                  <TicketDetailPage />
+                </Suspense>
               </ProtectedRoute>
             }
           />

@@ -196,6 +196,7 @@ export function IncidentTrendsChart({
                 strokeWidth={2}
                 fill="#38002D"
                 fillOpacity={0.09}
+                isAnimationActive={false}
               />
               <Area
                 type="monotone"
@@ -205,6 +206,7 @@ export function IncidentTrendsChart({
                 strokeWidth={2}
                 fill="#065F4D"
                 fillOpacity={0.12}
+                isAnimationActive={false}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -244,7 +246,7 @@ export function StatusDonutChart({
   return (
     <section
       aria-labelledby="dashboard-status-chart-heading"
-      className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-header)] p-5 shadow-xs sm:p-6"
+      className="@container min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-header)] p-5 shadow-xs sm:p-6"
     >
       <div className="border-b border-[var(--color-border)] pb-3">
         <h3
@@ -265,8 +267,8 @@ export function StatusDonutChart({
           </p>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
-          <div className="h-48 w-full min-w-0 sm:col-span-5">
+        <div className="mt-4 grid grid-cols-1 items-center gap-4 @min-[318px]:grid-cols-12">
+          <div className="h-48 w-full min-w-0 @min-[318px]:col-span-5">
             <ResponsiveContainer width="100%" height={192}>
               <PieChart>
                 <Pie
@@ -275,9 +277,10 @@ export function StatusDonutChart({
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={44}
-                  outerRadius={72}
+                  innerRadius="56%"
+                  outerRadius="92%"
                   paddingAngle={2}
+                  isAnimationActive={false}
                 >
                   {nonZeroRows.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
@@ -288,7 +291,7 @@ export function StatusDonutChart({
             </ResponsiveContainer>
           </div>
 
-          <ul className="space-y-2 sm:col-span-7">
+          <ul className="space-y-2 @min-[318px]:col-span-7">
             {rows.map((row) => (
               <li key={row.name}>
                 <Link
@@ -489,6 +492,7 @@ export function DeveloperWorkloadChart({ developers = [] }) {
                   fill="#065F4D"
                   radius={[0, 4, 4, 0]}
                   barSize={18}
+                  isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>

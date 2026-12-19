@@ -41,12 +41,6 @@ function ServerUnreachableView({ error, onRetry }) {
           >
             Retry
           </button>
-          <Link
-            to="/"
-            className="inline-flex h-10 items-center justify-center rounded-md border border-[var(--color-border-strong)] bg-white px-5 font-[family-name:var(--font-sans)] text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--color-plum)] transition-colors hover:bg-[var(--color-peach)]/40"
-          >
-            Back to home
-          </Link>
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@ function StageSequence({ items, sequenceKeyPrefix }) {
       {items.map((stage) => (
         <span
           key={`${sequenceKeyPrefix}-${stage}`}
-          className="inline-flex shrink-0 items-center gap-6 pr-6 font-[family-name:var(--font-display)] text-[22px] font-semibold whitespace-nowrap text-[var(--color-plum)] sm:gap-7 sm:pr-7 sm:text-[30px]"
+          className="if-workflow-stage inline-flex shrink-0 items-center font-[family-name:var(--font-display)] text-[22px] font-semibold whitespace-nowrap text-[var(--color-plum)] sm:text-[30px]"
         >
           <span>{stage}</span>
           <span
@@ -38,7 +38,7 @@ export default function WorkflowMarqueeStrip({ stages }) {
             {items.map((stage, index) => (
               <span
                 key={`static-${stage}`}
-                className="inline-flex items-center gap-5 font-[family-name:var(--font-display)] text-[22px] font-semibold text-[var(--color-plum)] sm:gap-6 sm:text-[30px]"
+                className="inline-flex items-center gap-7 font-[family-name:var(--font-display)] text-[22px] font-semibold text-[var(--color-plum)] sm:gap-10 sm:text-[30px]"
               >
                 <span>{stage}</span>
                 {index < items.length - 1 ? (

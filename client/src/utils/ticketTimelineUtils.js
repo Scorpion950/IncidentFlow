@@ -137,6 +137,8 @@ export function formatActivityEvent(activity) {
     summary = slaState
       ? `Marked incident as Resolved (SLA ${slaState}).`
       : 'Marked incident as Resolved.'
+  } else if (action === 'incident_reopened' && activity?.newValue?.reason) {
+    summary = `Incident reopened: ${activity.newValue.reason}`
   } else if (action === 'incident_closed') {
     summary = 'Closed this incident.'
   }

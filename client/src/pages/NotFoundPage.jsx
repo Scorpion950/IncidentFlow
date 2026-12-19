@@ -32,7 +32,7 @@ export default function NotFoundPage() {
         </div>
       </main>
 
-      <Footer />
+      {!isAuthenticated && <Footer />}
     </div>
   )
 }

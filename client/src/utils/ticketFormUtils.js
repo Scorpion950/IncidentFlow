@@ -246,7 +246,7 @@ export function buildEditTicketPayload(values, initialTicket, userRole) {
   if (userRole === 'developer' || userRole === 'admin') {
     const nextCategory = values.suspectedIssueCategory || null
     const prevCategory = baseline.suspectedIssueCategory || null
-    if (nextCategory !== prevCategory) {
+    if (initialTicket.status !== 'Resolved' && nextCategory !== prevCategory) {
       payload.suspectedIssueCategory = nextCategory
     }
 

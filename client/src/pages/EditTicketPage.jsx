@@ -557,6 +557,7 @@ function EditTicketShell({ ticketId, user, onSessionInvalidated }) {
 
       <TicketForm
         mode="edit"
+        categoryLocked={(freshTicket ?? baselineTicket).status === 'Resolved'}
         userRole={user.role}
         values={values}
         onChangeField={handleChangeField}

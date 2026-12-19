@@ -19,6 +19,7 @@ function getFieldBorderClass(hasError) {
 
 function TicketForm({
   mode = 'create',
+  categoryLocked = false,
   userRole = 'user',
   values,
   onChangeField,
@@ -247,7 +248,7 @@ function TicketForm({
                 id="ticket-suspected-category"
                 name="suspectedIssueCategory"
                 required={isCategoryRequired}
-                disabled={submitting}
+                disabled={submitting || categoryLocked}
                 value={values.suspectedIssueCategory}
                 onChange={(event) => onChangeField('suspectedIssueCategory', event.target.value)}
                 aria-invalid={Boolean(errors.suspectedIssueCategory)}
@@ -270,9 +271,9 @@ function TicketForm({
                 ))}
               </select>
               <p id="ticket-category-hint" className="text-[12px] text-[var(--color-plum-soft)]">
-                Suspected category means which technical area may need to fix it, independent of
-                where the issue appeared (e.g., a Payment Gateway issue may have a Database
-                suspected category).
+                {categoryLocked
+                  ? 'Reopen this incident before changing its category.'
+                  : 'Choose the team that can fix the issue. A Payment Gateway problem may need a Database specialist.'}
               </p>
               {errors.suspectedIssueCategory ? (
                 <p

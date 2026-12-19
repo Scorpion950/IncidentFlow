@@ -11,7 +11,7 @@ export default function Navbar() {
         <Link
           to={isAuthenticated ? '/app' : '/'}
           className="inline-flex items-center no-underline"
-          aria-label="IncidentFlow home"
+          aria-label={isAuthenticated ? 'IncidentFlow dashboard' : 'IncidentFlow home'}
         >
           <BrandLogo size="md" />
         </Link>
